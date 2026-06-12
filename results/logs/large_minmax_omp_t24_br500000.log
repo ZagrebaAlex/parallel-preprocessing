@@ -1,0 +1,21 @@
+Running: /home/hpcgrp23/parallel_processing/scaler /home/hpcgrp23/parallel_processing/Data/data_10M_128.bin /home/hpcgrp23/parallel_processing/Data/scaler_output_large_128_minmax.bin 10000000 128 minmax omp 24 500000 --no-output
+Parsed configuration:
+  input:   /home/hpcgrp23/parallel_processing/Data/data_10M_128.bin
+  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_large_128_minmax.bin
+  rows:    10000000
+  cols:    128
+  mode:    minmax
+  backend: omp
+  threads: 24
+  block_rows: 500000
+  disable_output: true
+OpenMP runtime: 7396 ms
+OpenMP threads: 24
+OpenMP load_us: 5020218 us
+OpenMP stats_us: 1731774 us
+OpenMP transform_us: 644224 us
+OpenMP save_us: 0 us
+real 7.81
+user 70.93
+sys 5.59
+Status: OK

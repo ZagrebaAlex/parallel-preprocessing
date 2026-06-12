@@ -35,6 +35,8 @@ int main(int argc, char **argv)
         std::cout << "  block_rows: " << config.block_rows << '\n';
     }
 
+    std::cout << "  disable_output: " << (config.disable_output ? "true" : "false") << '\n';
+
     switch (config.backend)
     {
     case Backend::Serial:

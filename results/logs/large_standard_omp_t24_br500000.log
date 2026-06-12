@@ -1,0 +1,21 @@
+Running: /home/hpcgrp23/parallel_processing/scaler /home/hpcgrp23/parallel_processing/Data/data_10M_128.bin /home/hpcgrp23/parallel_processing/Data/scaler_output_large_128_standard.bin 10000000 128 standard omp 24 500000 --no-output
+Parsed configuration:
+  input:   /home/hpcgrp23/parallel_processing/Data/data_10M_128.bin
+  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_large_128_standard.bin
+  rows:    10000000
+  cols:    128
+  mode:    standard
+  backend: omp
+  threads: 24
+  block_rows: 500000
+  disable_output: true
+OpenMP runtime: 7346 ms
+OpenMP threads: 24
+OpenMP load_us: 5024257 us
+OpenMP stats_us: 1673223 us
+OpenMP transform_us: 649152 us
+OpenMP save_us: 0 us
+real 7.76
+user 70.01
+sys 5.61
+Status: OK

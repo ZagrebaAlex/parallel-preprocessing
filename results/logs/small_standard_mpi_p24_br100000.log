@@ -1,0 +1,227 @@
+Running: mpirun --tag-output --mca io romio321 -np 24 /home/hpcgrp23/parallel_processing/scaler /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin 1000000 32 standard mpi 100000 --no-output
+[1,7]<stdout>:Parsed configuration:
+[1,7]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,7]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,7]<stdout>:  rows:    1000000
+[1,7]<stdout>:  cols:    32
+[1,7]<stdout>:  mode:    standard
+[1,7]<stdout>:  backend: mpi
+[1,7]<stdout>:  threads: 100000
+[1,7]<stdout>:  disable_output: true
+[1,8]<stdout>:Parsed configuration:
+[1,8]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,8]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,8]<stdout>:  rows:    1000000
+[1,8]<stdout>:  cols:    32
+[1,8]<stdout>:  mode:    standard
+[1,8]<stdout>:  backend: mpi
+[1,8]<stdout>:  threads: 100000
+[1,8]<stdout>:  disable_output: true
+[1,9]<stdout>:Parsed configuration:
+[1,9]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,9]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,9]<stdout>:  rows:    1000000
+[1,9]<stdout>:  cols:    32
+[1,9]<stdout>:  mode:    standard
+[1,9]<stdout>:  backend: mpi
+[1,9]<stdout>:  threads: 100000
+[1,9]<stdout>:  disable_output: true
+[1,10]<stdout>:Parsed configuration:
+[1,10]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,10]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,10]<stdout>:  rows:    1000000
+[1,10]<stdout>:  cols:    32
+[1,10]<stdout>:  mode:    standard
+[1,10]<stdout>:  backend: mpi
+[1,10]<stdout>:  threads: 100000
+[1,10]<stdout>:  disable_output: true
+[1,11]<stdout>:Parsed configuration:
+[1,11]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,11]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,11]<stdout>:  rows:    1000000
+[1,11]<stdout>:  cols:    32
+[1,11]<stdout>:  mode:    standard
+[1,11]<stdout>:  backend: mpi
+[1,11]<stdout>:  threads: 100000
+[1,11]<stdout>:  disable_output: true
+[1,12]<stdout>:Parsed configuration:
+[1,12]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,12]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,12]<stdout>:  rows:    1000000
+[1,12]<stdout>:  cols:    32
+[1,12]<stdout>:  mode:    standard
+[1,12]<stdout>:  backend: mpi
+[1,12]<stdout>:  threads: 100000
+[1,12]<stdout>:  disable_output: true
+[1,13]<stdout>:Parsed configuration:
+[1,13]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,13]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,13]<stdout>:  rows:    1000000
+[1,13]<stdout>:  cols:    32
+[1,13]<stdout>:  mode:    standard
+[1,13]<stdout>:  backend: mpi
+[1,13]<stdout>:  threads: 100000
+[1,13]<stdout>:  disable_output: true
+[1,14]<stdout>:Parsed configuration:
+[1,14]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,14]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,14]<stdout>:  rows:    1000000
+[1,14]<stdout>:  cols:    32
+[1,14]<stdout>:  mode:    standard
+[1,14]<stdout>:  backend: mpi
+[1,14]<stdout>:  threads: 100000
+[1,14]<stdout>:  disable_output: true
+[1,15]<stdout>:Parsed configuration:
+[1,15]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,15]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,15]<stdout>:  rows:    1000000
+[1,15]<stdout>:  cols:    32
+[1,15]<stdout>:  mode:    standard
+[1,15]<stdout>:  backend: mpi
+[1,15]<stdout>:  threads: 100000
+[1,15]<stdout>:  disable_output: true
+[1,16]<stdout>:Parsed configuration:
+[1,16]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,16]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,16]<stdout>:  rows:    1000000
+[1,16]<stdout>:  cols:    32
+[1,16]<stdout>:  mode:    standard
+[1,16]<stdout>:  backend: mpi
+[1,16]<stdout>:  threads: 100000
+[1,16]<stdout>:  disable_output: true
+[1,17]<stdout>:Parsed configuration:
+[1,17]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,17]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,17]<stdout>:  rows:    1000000
+[1,17]<stdout>:  cols:    32
+[1,17]<stdout>:  mode:    standard
+[1,17]<stdout>:  backend: mpi
+[1,17]<stdout>:  threads: 100000
+[1,17]<stdout>:  disable_output: true
+[1,18]<stdout>:Parsed configuration:
+[1,18]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,18]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,18]<stdout>:  rows:    1000000
+[1,18]<stdout>:  cols:    32
+[1,18]<stdout>:  mode:    standard
+[1,18]<stdout>:  backend: mpi
+[1,18]<stdout>:  threads: 100000
+[1,18]<stdout>:  disable_output: true
+[1,19]<stdout>:Parsed configuration:
+[1,19]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,19]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,19]<stdout>:  rows:    1000000
+[1,19]<stdout>:  cols:    32
+[1,19]<stdout>:  mode:    standard
+[1,19]<stdout>:  backend: mpi
+[1,19]<stdout>:  threads: 100000
+[1,19]<stdout>:  disable_output: true
+[1,20]<stdout>:Parsed configuration:
+[1,20]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,20]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,20]<stdout>:  rows:    1000000
+[1,20]<stdout>:  cols:    32
+[1,20]<stdout>:  mode:    standard
+[1,20]<stdout>:  backend: mpi
+[1,20]<stdout>:  threads: 100000
+[1,20]<stdout>:  disable_output: true
+[1,21]<stdout>:Parsed configuration:
+[1,21]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,21]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,21]<stdout>:  rows:    1000000
+[1,21]<stdout>:  cols:    32
+[1,21]<stdout>:  mode:    standard
+[1,21]<stdout>:  backend: mpi
+[1,21]<stdout>:  threads: 100000
+[1,21]<stdout>:  disable_output: true
+[1,0]<stdout>:Parsed configuration:
+[1,0]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,0]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,0]<stdout>:  rows:    1000000
+[1,0]<stdout>:  cols:    32
+[1,0]<stdout>:  mode:    standard
+[1,0]<stdout>:  backend: mpi
+[1,0]<stdout>:  threads: 100000
+[1,0]<stdout>:  disable_output: true
+[1,1]<stdout>:Parsed configuration:
+[1,1]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,1]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,1]<stdout>:  rows:    1000000
+[1,1]<stdout>:  cols:    32
+[1,1]<stdout>:  mode:    standard
+[1,1]<stdout>:  backend: mpi
+[1,1]<stdout>:  threads: 100000
+[1,1]<stdout>:  disable_output: true
+[1,2]<stdout>:Parsed configuration:
+[1,2]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,2]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,2]<stdout>:  rows:    1000000
+[1,2]<stdout>:  cols:    32
+[1,2]<stdout>:  mode:    standard
+[1,2]<stdout>:  backend: mpi
+[1,2]<stdout>:  threads: 100000
+[1,2]<stdout>:  disable_output: true
+[1,3]<stdout>:Parsed configuration:
+[1,3]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,3]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,3]<stdout>:  rows:    1000000
+[1,3]<stdout>:  cols:    32
+[1,3]<stdout>:  mode:    standard
+[1,3]<stdout>:  backend: mpi
+[1,3]<stdout>:  threads: 100000
+[1,3]<stdout>:  disable_output: true
+[1,4]<stdout>:Parsed configuration:
+[1,4]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,4]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,4]<stdout>:  rows:    1000000
+[1,4]<stdout>:  cols:    32
+[1,4]<stdout>:  mode:    standard
+[1,4]<stdout>:  backend: mpi
+[1,4]<stdout>:  threads: 100000
+[1,4]<stdout>:  disable_output: true
+[1,5]<stdout>:Parsed configuration:
+[1,5]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,5]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,5]<stdout>:  rows:    1000000
+[1,5]<stdout>:  cols:    32
+[1,5]<stdout>:  mode:    standard
+[1,5]<stdout>:  backend: mpi
+[1,5]<stdout>:  threads: 100000
+[1,5]<stdout>:  disable_output: true
+[1,6]<stdout>:Parsed configuration:
+[1,6]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,6]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,6]<stdout>:  rows:    1000000
+[1,6]<stdout>:  cols:    32
+[1,6]<stdout>:  mode:    standard
+[1,6]<stdout>:  backend: mpi
+[1,6]<stdout>:  threads: 100000
+[1,6]<stdout>:  disable_output: true
+[1,22]<stdout>:Parsed configuration:
+[1,22]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,22]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,22]<stdout>:  rows:    1000000
+[1,22]<stdout>:  cols:    32
+[1,22]<stdout>:  mode:    standard
+[1,22]<stdout>:  backend: mpi
+[1,22]<stdout>:  threads: 100000
+[1,22]<stdout>:  disable_output: true
+[1,23]<stdout>:Parsed configuration:
+[1,23]<stdout>:  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+[1,23]<stdout>:  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+[1,23]<stdout>:  rows:    1000000
+[1,23]<stdout>:  cols:    32
+[1,23]<stdout>:  mode:    standard
+[1,23]<stdout>:  backend: mpi
+[1,23]<stdout>:  threads: 100000
+[1,23]<stdout>:  disable_output: true
+[1,0]<stdout>:MPI runtime: 73 ms
+[1,0]<stdout>:MPI ranks: 24
+[1,0]<stdout>:MPI load_us: 7552 us
+[1,0]<stdout>:MPI stats_us: 2838 us
+[1,0]<stdout>:MPI transform_us: 2201 us
+[1,0]<stdout>:MPI save_us: 0 us
+real 0.77
+user 1.58
+sys 1.72
+Status: OK

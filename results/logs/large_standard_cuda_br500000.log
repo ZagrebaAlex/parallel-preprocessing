@@ -1,0 +1,19 @@
+Running: /home/hpcgrp23/parallel_processing/scaler /home/hpcgrp23/parallel_processing/Data/data_10M_128.bin /home/hpcgrp23/parallel_processing/Data/scaler_output_large_128_standard.bin 10000000 128 standard cuda 500000 --no-output
+Parsed configuration:
+  input:   /home/hpcgrp23/parallel_processing/Data/data_10M_128.bin
+  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_large_128_standard.bin
+  rows:    10000000
+  cols:    128
+  mode:    standard
+  backend: cuda
+  threads: 500000
+  disable_output: true
+CUDA runtime: 2532 ms
+CUDA load_us: 4324875 us
+CUDA stats_us: 2129993 us
+CUDA transform_us: 1024740 us
+CUDA save_us: 0 us
+real 7.74
+user 117.84
+sys 4.57
+Status: OK

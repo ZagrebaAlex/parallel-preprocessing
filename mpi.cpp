@@ -6,10 +6,15 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <cerrno>
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <cstring>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <vector>
+#include <string>
 
 #if __has_include(<mpi.h>)
 #include <mpi.h>
@@ -52,6 +57,64 @@ namespace
     size_t offset_for_row(uint64_t row, uint64_t cols)
     {
         return static_cast<size_t>(row * cols);
+    }
+
+    void report_mpi_error(int errcode, const char *context)
+    {
+        char error_string[MPI_MAX_ERROR_STRING];
+        int error_length = 0;
+        MPI_Error_string(errcode, error_string, &error_length);
+        cerr << context << ": " << string(error_string, static_cast<size_t>(error_length)) << '\n';
+    }
+
+    void report_file_probe(const std::string &path, int rank, const char *label)
+    {
+        struct stat st;
+        char cwd_buf[4096];
+        const char *cwd = getcwd(cwd_buf, sizeof(cwd_buf));
+        const int stat_rc = stat(path.c_str(), &st);
+        cerr << label << " rank=" << rank
+             << " path=" << path
+             << " cwd=" << (cwd ? cwd : "?")
+             << " stat_rc=" << stat_rc;
+        if (stat_rc == 0)
+        {
+            cerr << " size=" << static_cast<unsigned long long>(st.st_size)
+                 << " mode=" << oct << (st.st_mode & 0777) << dec;
+        }
+        cerr << '\n';
+    }
+
+    int open_file_serialized(MPI_Comm comm,
+                             const Config &config,
+                             bool read_only,
+                             MPI_File *file,
+                             int rank,
+                             int size,
+                             const char *label)
+    {
+        int open_err = MPI_SUCCESS;
+        for (int turn = 0; turn < size; ++turn)
+        {
+            if (turn == rank)
+            {
+                const int amode = read_only ? MPI_MODE_RDONLY : (MPI_MODE_CREATE | MPI_MODE_WRONLY);
+                open_err = MPI_File_open(MPI_COMM_SELF,
+                                         const_cast<char *>(read_only ? config.input_path.c_str()
+                                                                      : config.output_path.c_str()),
+                                         amode,
+                                         MPI_INFO_NULL,
+                                         file);
+                if (open_err != MPI_SUCCESS)
+                {
+                    report_file_probe(read_only ? config.input_path : config.output_path, rank, label);
+                    report_mpi_error(open_err, "MPI_File_open failed");
+                    cerr << "errno=" << errno << " strerror=" << strerror(errno) << '\n';
+                }
+            }
+            MPI_Barrier(comm);
+        }
+        return open_err;
     }
 
     void update_local_stats(const vector<double> &block,
@@ -124,18 +187,42 @@ namespace
         return in.gcount() == static_cast<streamsize>(values * sizeof(double));
     }
 
-    void write_rows(ofstream &out, const vector<double> &buffer, uint64_t rows, uint64_t cols)
+    bool mpi_read_rows(MPI_File file,
+                       vector<double> &buffer,
+                       uint64_t rows,
+                       uint64_t cols,
+                       uint64_t global_row)
     {
-        out.write(reinterpret_cast<const char *>(buffer.data()),
-                  static_cast<streamsize>(rows * cols * sizeof(double)));
+        const MPI_Offset offset = static_cast<MPI_Offset>(global_row * cols * sizeof(double));
+        const int count = static_cast<int>(rows * cols);
+        return MPI_File_read_at(file,
+                                offset,
+                                buffer.data(),
+                                count,
+                                MPI_DOUBLE,
+                                MPI_STATUS_IGNORE) == MPI_SUCCESS;
+    }
+
+    bool mpi_write_rows(MPI_File file,
+                        const vector<double> &buffer,
+                        uint64_t rows,
+                        uint64_t cols,
+                        uint64_t global_row)
+    {
+        const MPI_Offset offset = static_cast<MPI_Offset>(global_row * cols * sizeof(double));
+        const int count = static_cast<int>(rows * cols);
+        return MPI_File_write_at(file,
+                                 offset,
+                                 const_cast<double *>(buffer.data()),
+                                 count,
+                                 MPI_DOUBLE,
+                                 MPI_STATUS_IGNORE) == MPI_SUCCESS;
     }
 
 } // namespace
 
 int run_mpi_scaler(const Config &config)
 {
-    const auto start_time = chrono::steady_clock::now();
-
     int initialized = 0;
     MPI_Initialized(&initialized);
     if (!initialized)
@@ -159,50 +246,61 @@ int run_mpi_scaler(const Config &config)
     vector<double> min_val(static_cast<size_t>(config.cols), numeric_limits<double>::infinity());
     vector<double> max_val(static_cast<size_t>(config.cols), -numeric_limits<double>::infinity());
 
-    ifstream input_file;
-    if (rank == 0)
+    MPI_File input_file;
+    const int input_open_err = open_file_serialized(MPI_COMM_WORLD,
+                                                    config,
+                                                    true,
+                                                    &input_file,
+                                                    rank,
+                                                    size,
+                                                    "MPI input probe");
+    if (input_open_err != MPI_SUCCESS)
     {
-        input_file.open(config.input_path, ios::binary);
-        if (!input_file)
+        cerr << "Failed to open input file with MPI-IO: " << config.input_path << '\n';
+        MPI_Abort(MPI_COMM_WORLD, 1);
+    }
+
+    MPI_File output_file;
+    const bool write_output = !config.disable_output;
+    if (write_output)
+    {
+        const int output_open_err = open_file_serialized(MPI_COMM_WORLD,
+                                                         config,
+                                                         false,
+                                                         &output_file,
+                                                         rank,
+                                                         size,
+                                                         "MPI output probe");
+        if (output_open_err != MPI_SUCCESS)
         {
-            cerr << "Failed to open input file: " << config.input_path << '\n';
+            cerr << "Failed to open output file with MPI-IO: " << config.output_path << '\n';
+            MPI_File_close(&input_file);
             MPI_Abort(MPI_COMM_WORLD, 1);
         }
     }
+
+    const auto start_time = chrono::steady_clock::now();
+    chrono::microseconds load_time{0};
+    chrono::microseconds stats_time{0};
+    chrono::microseconds transform_time{0};
+    chrono::microseconds save_time{0};
 
     for (uint64_t processed = 0; processed < local_rows;)
     {
         const uint64_t current_rows = min(block_rows, local_rows - processed);
         const uint64_t global_row = local_start_row + processed;
 
-        if (rank == 0)
+        const auto load_start = chrono::steady_clock::now();
+        if (!mpi_read_rows(input_file, buffer, current_rows, config.cols, global_row))
         {
-            input_file.seekg(static_cast<std::streamoff>(global_row * config.cols * sizeof(double)), ios::beg);
-            if (!read_rows(input_file, buffer, current_rows, config.cols))
-            {
-                cerr << "Unexpected end of file while reading MPI statistics block\n";
-                MPI_Abort(MPI_COMM_WORLD, 1);
-            }
+            cerr << "Rank " << rank << " failed while reading MPI statistics block\n";
+            MPI_Abort(MPI_COMM_WORLD, 1);
         }
-        else
-        {
-            // Non-root ranks read their assigned rows from the shared input file.
-            input_file.open(config.input_path, ios::binary);
-            if (!input_file)
-            {
-                cerr << "Rank " << rank << " failed to open input file: " << config.input_path << '\n';
-                MPI_Abort(MPI_COMM_WORLD, 1);
-            }
-            input_file.seekg(static_cast<std::streamoff>(global_row * config.cols * sizeof(double)), ios::beg);
-            if (!read_rows(input_file, buffer, current_rows, config.cols))
-            {
-                cerr << "Rank " << rank << " failed while reading MPI statistics block\n";
-                MPI_Abort(MPI_COMM_WORLD, 1);
-            }
-            input_file.close();
-        }
+        load_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - load_start);
 
+        const auto stats_start = chrono::steady_clock::now();
         update_local_stats(buffer, current_rows, config.cols, sum, sum_sq, min_val, max_val);
+        stats_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - stats_start);
         processed += current_rows;
     }
 
@@ -226,32 +324,21 @@ int run_mpi_scaler(const Config &config)
         stddev[idx] = sqrt(max(variance, 0.0));
     }
 
-    if (rank == 0)
-    {
-        input_file.clear();
-        input_file.close();
-    }
-
-    ifstream transform_input(config.input_path, ios::binary);
-    if (!transform_input)
-    {
-        cerr << "Rank " << rank << " failed to reopen input file\n";
-        MPI_Abort(MPI_COMM_WORLD, 1);
-    }
-
     uint64_t processed = 0;
     while (processed < local_rows)
     {
         const uint64_t current_rows = min(block_rows, local_rows - processed);
         const uint64_t global_row = local_start_row + processed;
 
-        transform_input.seekg(static_cast<std::streamoff>(global_row * config.cols * sizeof(double)), ios::beg);
-        if (!read_rows(transform_input, buffer, current_rows, config.cols))
+        const auto load_start = chrono::steady_clock::now();
+        if (!mpi_read_rows(input_file, buffer, current_rows, config.cols, global_row))
         {
             cerr << "Rank " << rank << " failed while reading transform block\n";
             MPI_Abort(MPI_COMM_WORLD, 1);
         }
+        load_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - load_start);
 
+        const auto transform_start = chrono::steady_clock::now();
         if (config.mode == Mode::Standard)
         {
             apply_standard(buffer, current_rows, config.cols, mean, stddev);
@@ -260,57 +347,28 @@ int run_mpi_scaler(const Config &config)
         {
             apply_minmax(buffer, current_rows, config.cols, global_min, global_max);
         }
+        transform_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - transform_start);
 
-        transform_input.clear();
-
-        const std::string tmp_path = config.output_path + ".rank" + to_string(rank);
-        ofstream local_out(tmp_path, ios::binary | ios::trunc);
-        if (!local_out)
+        if (write_output)
         {
-            cerr << "Rank " << rank << " failed to open temporary output file\n";
-            MPI_Abort(MPI_COMM_WORLD, 1);
+            const auto save_start = chrono::steady_clock::now();
+            if (!mpi_write_rows(output_file, buffer, current_rows, config.cols, global_row))
+            {
+                cerr << "Rank " << rank << " failed while writing transform block\n";
+                MPI_Abort(MPI_COMM_WORLD, 1);
+            }
+            save_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - save_start);
         }
-        write_rows(local_out, buffer, current_rows, config.cols);
-        local_out.close();
         processed += current_rows;
     }
 
     MPI_Barrier(MPI_COMM_WORLD);
 
-    if (rank == 0)
+    MPI_File_close(&input_file);
+    if (write_output)
     {
-        ofstream final_out(config.output_path, ios::binary | ios::trunc);
-        if (!final_out)
-        {
-            cerr << "Failed to finalize output file\n";
-            MPI_Abort(MPI_COMM_WORLD, 1);
-        }
-
-        for (int r = 0; r < size; ++r)
-        {
-            const std::string part = config.output_path + ".rank" + to_string(r);
-            ifstream part_in(part, ios::binary);
-            if (!part_in)
-            {
-                cerr << "Missing temporary output shard: " << part << '\n';
-                MPI_Abort(MPI_COMM_WORLD, 1);
-            }
-            vector<char> shard_buffer(1 << 20);
-            while (part_in)
-            {
-                part_in.read(shard_buffer.data(), static_cast<streamsize>(shard_buffer.size()));
-                const streamsize got = part_in.gcount();
-                if (got > 0)
-                {
-                    final_out.write(shard_buffer.data(), got);
-                }
-            }
-            part_in.close();
-            std::remove(part.c_str());
-        }
+        MPI_File_close(&output_file);
     }
-
-    MPI_Barrier(MPI_COMM_WORLD);
 
     if (!initialized)
     {
@@ -323,6 +381,10 @@ int run_mpi_scaler(const Config &config)
     {
         cout << "MPI runtime: " << elapsed_ms << " ms\n";
         cout << "MPI ranks: " << size << '\n';
+        cout << "MPI load_us: " << load_time.count() << " us\n";
+        cout << "MPI stats_us: " << stats_time.count() << " us\n";
+        cout << "MPI transform_us: " << transform_time.count() << " us\n";
+        cout << "MPI save_us: " << save_time.count() << " us\n";
     }
     return EXIT_SUCCESS;
 }

@@ -16,7 +16,8 @@ void print_usage(const char *program_name)
         << "  mode            standard | minmax\n"
         << "  backend         optional: serial | simd | omp | mpi | cuda\n"
         << "  backend_value   optional: threads for omp, rank info later if needed\n"
-        << "  block_rows      optional: rows processed per block\n";
+        << "  block_rows      optional: rows processed per block\n"
+        << "  --no-output     optional: skip writing output files during benchmarking\n";
 }
 
 static bool parse_u64(const std::string &text, std::uint64_t &value)
@@ -136,19 +137,21 @@ bool parse_args(int argc, char **argv, Config &config)
             return false;
         }
     }
-    if (argc >= 8)
+    int next_arg = 7;
+    if (argc > next_arg && std::string(argv[next_arg]) != "--no-output")
     {
-        if (!parse_i64(argv[7], config.threads))
+        if (!parse_i64(argv[next_arg], config.threads))
         {
-            std::cerr << "Invalid backend value: " << argv[7] << '\n';
+            std::cerr << "Invalid backend value: " << argv[next_arg] << '\n';
             return false;
         }
+        ++next_arg;
     }
-    if (argc >= 9)
+    if (argc > next_arg && std::string(argv[next_arg]) != "--no-output")
     {
-        if (!parse_i64(argv[8], config.block_rows))
+        if (!parse_i64(argv[next_arg], config.block_rows))
         {
-            std::cerr << "Invalid block_rows: " << argv[8] << '\n';
+            std::cerr << "Invalid block_rows: " << argv[next_arg] << '\n';
             return false;
         }
         if (config.block_rows <= 0)
@@ -156,9 +159,23 @@ bool parse_args(int argc, char **argv, Config &config)
             std::cerr << "block_rows must be positive\n";
             return false;
         }
+        ++next_arg;
     }
 
-    if (argc > 9)
+    for (int i = next_arg; i < argc; ++i)
+    {
+        if (std::string(argv[i]) == "--no-output")
+        {
+            config.disable_output = true;
+        }
+        else
+        {
+            std::cerr << "Invalid extra argument: " << argv[i] << '\n';
+            return false;
+        }
+    }
+
+    if (argc > 10)
     {
         std::cerr << "Too many arguments\n";
         return false;

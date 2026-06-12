@@ -117,7 +117,6 @@ namespace
 
 int run_omp_scaler(const Config &config)
 {
-    const auto start_time = chrono::steady_clock::now();
     const int thread_count = requested_threads(config);
     const int actual_threads = max(1, thread_count);
 
@@ -137,16 +136,25 @@ int run_omp_scaler(const Config &config)
     vector<double> min_val(static_cast<size_t>(config.cols), numeric_limits<double>::infinity());
     vector<double> max_val(static_cast<size_t>(config.cols), -numeric_limits<double>::infinity());
 
+    chrono::microseconds load_time{0};
+    chrono::microseconds stats_time{0};
+    chrono::microseconds transform_time{0};
+    chrono::microseconds save_time{0};
+
+    const auto start_time = chrono::steady_clock::now();
     uint64_t rows_processed = 0;
     while (rows_processed < config.rows)
     {
         const uint64_t current_rows = min(block_rows, config.rows - rows_processed);
+        const auto load_start = chrono::steady_clock::now();
         if (!read_block(input_file, buffer, current_rows, config.cols))
         {
             cerr << "Unexpected end of file while reading statistics block\n";
             return EXIT_FAILURE;
         }
+        load_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - load_start);
 
+        const auto stats_start = chrono::steady_clock::now();
         vector<vector<double>> local_sum(actual_threads, vector<double>(static_cast<size_t>(config.cols), 0.0));
         vector<vector<double>> local_sum_sq(actual_threads, vector<double>(static_cast<size_t>(config.cols), 0.0));
         vector<vector<double>> local_min(actual_threads, vector<double>(static_cast<size_t>(config.cols), numeric_limits<double>::infinity()));
@@ -174,6 +182,7 @@ int run_omp_scaler(const Config &config)
         reduce_partials(sum, sum_sq, min_val, max_val,
                         local_sum, local_sum_sq, local_min, local_max,
                         actual_threads, config.cols);
+        stats_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - stats_start);
         rows_processed += current_rows;
     }
 
@@ -195,23 +204,30 @@ int run_omp_scaler(const Config &config)
         return EXIT_FAILURE;
     }
 
-    ofstream output_file(config.output_path, ios::binary);
-    if (!output_file)
+    ofstream output_file;
+    if (!config.disable_output)
     {
-        cerr << "Failed to open output file: " << config.output_path << '\n';
-        return EXIT_FAILURE;
+        output_file.open(config.output_path, ios::binary);
+        if (!output_file)
+        {
+            cerr << "Failed to open output file: " << config.output_path << '\n';
+            return EXIT_FAILURE;
+        }
     }
 
     rows_processed = 0;
     while (rows_processed < config.rows)
     {
         const uint64_t current_rows = min(block_rows, config.rows - rows_processed);
+        const auto load_start = chrono::steady_clock::now();
         if (!read_block(input_file, buffer, current_rows, config.cols))
         {
             cerr << "Unexpected end of file while reading transform block\n";
             return EXIT_FAILURE;
         }
+        load_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - load_start);
 
+        const auto transform_start = chrono::steady_clock::now();
         if (config.mode == Mode::Standard)
         {
             apply_standard_scaler_omp(buffer, current_rows, config.cols, mean, stddev, actual_threads);
@@ -220,13 +236,19 @@ int run_omp_scaler(const Config &config)
         {
             apply_minmax_scaler_omp(buffer, current_rows, config.cols, min_val, max_val, actual_threads);
         }
+        transform_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - transform_start);
 
-        output_file.write(reinterpret_cast<const char *>(buffer.data()),
-                          static_cast<streamsize>(current_rows * config.cols * sizeof(double)));
-        if (!output_file)
+        if (!config.disable_output)
         {
-            cerr << "Failed while writing output file\n";
-            return EXIT_FAILURE;
+            const auto save_start = chrono::steady_clock::now();
+            output_file.write(reinterpret_cast<const char *>(buffer.data()),
+                              static_cast<streamsize>(current_rows * config.cols * sizeof(double)));
+            if (!output_file)
+            {
+                cerr << "Failed while writing output file\n";
+                return EXIT_FAILURE;
+            }
+            save_time += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - save_start);
         }
 
         rows_processed += current_rows;
@@ -236,5 +258,9 @@ int run_omp_scaler(const Config &config)
     const auto elapsed_ms = chrono::duration_cast<chrono::milliseconds>(end_time - start_time).count();
     cout << "OpenMP runtime: " << elapsed_ms << " ms\n";
     cout << "OpenMP threads: " << thread_count << '\n';
+    cout << "OpenMP load_us: " << load_time.count() << " us\n";
+    cout << "OpenMP stats_us: " << stats_time.count() << " us\n";
+    cout << "OpenMP transform_us: " << transform_time.count() << " us\n";
+    cout << "OpenMP save_us: " << save_time.count() << " us\n";
     return EXIT_SUCCESS;
 }

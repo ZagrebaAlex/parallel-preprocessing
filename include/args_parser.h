@@ -26,6 +26,7 @@ struct Config {
     Backend backend = Backend::Serial;
     std::int64_t threads = -1;
     std::int64_t block_rows = -1;
+    bool disable_output = false;
 };
 
 bool parse_args(int argc, char** argv, Config& config);

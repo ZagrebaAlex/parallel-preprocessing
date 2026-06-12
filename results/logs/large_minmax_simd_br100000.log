@@ -1,0 +1,19 @@
+Running: /home/hpcgrp23/parallel_processing/scaler /home/hpcgrp23/parallel_processing/Data/data_10M_128.bin /home/hpcgrp23/parallel_processing/Data/scaler_output_large_128_minmax.bin 10000000 128 minmax simd 100000 --no-output
+Parsed configuration:
+  input:   /home/hpcgrp23/parallel_processing/Data/data_10M_128.bin
+  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_large_128_minmax.bin
+  rows:    10000000
+  cols:    128
+  mode:    minmax
+  backend: simd
+  threads: 100000
+  disable_output: true
+SIMD runtime: 5183 ms
+SIMD load_us: 3032357 us
+SIMD stats_us: 1190575 us
+SIMD transform_us: 938964 us
+SIMD save_us: 0 us
+real 5.18
+user 2.31
+sys 2.87
+Status: OK

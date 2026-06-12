@@ -1,0 +1,19 @@
+Running: /home/hpcgrp23/parallel_processing/scaler /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin 1000000 32 standard simd 100000 --no-output
+Parsed configuration:
+  input:   /home/hpcgrp23/parallel_processing/Data/data_1M_32.bin
+  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_small_32_standard.bin
+  rows:    1000000
+  cols:    32
+  mode:    standard
+  backend: simd
+  threads: 100000
+  disable_output: true
+SIMD runtime: 171 ms
+SIMD load_us: 113837 us
+SIMD stats_us: 32427 us
+SIMD transform_us: 22800 us
+SIMD save_us: 0 us
+real 0.18
+user 0.07
+sys 0.10
+Status: OK

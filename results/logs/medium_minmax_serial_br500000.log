@@ -1,0 +1,19 @@
+Running: /home/hpcgrp23/parallel_processing/scaler /home/hpcgrp23/parallel_processing/Data/data_5M_64.bin /home/hpcgrp23/parallel_processing/Data/scaler_output_medium_64_minmax.bin 5000000 64 minmax serial 500000 --no-output
+Parsed configuration:
+  input:   /home/hpcgrp23/parallel_processing/Data/data_5M_64.bin
+  output:  /home/hpcgrp23/parallel_processing/Data/scaler_output_medium_64_minmax.bin
+  rows:    5000000
+  cols:    64
+  mode:    minmax
+  backend: serial
+  threads: 500000
+  disable_output: true
+Serial runtime: 1901 ms
+Serial load_us: 942142 us
+Serial stats_us: 505093 us
+Serial transform_us: 443081 us
+Serial save_us: 0 us
+real 1.91
+user 0.94
+sys 0.96
+Status: OK
